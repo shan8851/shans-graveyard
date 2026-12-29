@@ -1,0 +1,591 @@
+:root {
+  color-scheme: dark;
+  --night: #14122a;
+  --page: #dcdbee;
+  --page-ink: #1b1838;
+  --lamp: #ff8127;
+  --lamp-light: #ffd27a;
+  font-family: "VT323", ui-monospace, monospace;
+  font-size: 22px;
+  line-height: 1.2;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  overflow: hidden;
+  background: var(--night);
+}
+
+canvas {
+  display: block;
+  image-rendering: pixelated;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 3px solid var(--lamp-light);
+  outline-offset: 4px;
+}
+
+/* Only for big display words: its C reads as an O and its 5 as an S. */
+h1,
+.chapel-sign {
+  font-family: "Pixelify Sans", ui-monospace, monospace;
+  font-weight: 700;
+}
+
+.scene {
+  /* Set here, not on :root, because --px only exists from the scene down. */
+  --ground: calc(var(--px) * 46);
+  --walked: 0px;
+  --progress: 0;
+  position: relative;
+  height: 100dvh;
+  /* clip, not hidden: focusing a grave must never scroll the sky. */
+  overflow: clip;
+  color: #e9e8f7;
+  background: linear-gradient(#0f0d22 0%, #14122a 25%, #1f1c47 60%, #35306b 85%);
+}
+
+.layer {
+  position: absolute;
+  inset-inline: 0;
+  image-rendering: pixelated;
+  background-repeat: repeat-x;
+  pointer-events: none;
+}
+
+.stars {
+  top: 0;
+  height: calc(var(--px) * 130);
+  background-size: calc(var(--px) * 320) auto;
+  background-position-x: calc(var(--walked) * -0.03);
+}
+
+.moon {
+  position: absolute;
+  top: calc(var(--px) * 10);
+  right: calc(10% + var(--progress) * 12%);
+  filter: drop-shadow(0 0 calc(var(--px) * 10) rgb(169 168 207 / 0.35));
+}
+
+.far {
+  bottom: calc(var(--ground) - var(--px) * 8);
+  height: calc(var(--px) * 80);
+  background-size: calc(var(--px) * 480) auto;
+  background-position-x: calc(var(--walked) * -0.15);
+}
+
+.near {
+  bottom: calc(var(--ground) - var(--px) * 8);
+  height: calc(var(--px) * 60);
+  background-size: calc(var(--px) * 480) auto;
+  background-position-x: calc(var(--walked) * -0.4);
+}
+
+.fence {
+  bottom: calc(var(--ground) - var(--px) * 4);
+  height: calc(var(--px) * 30);
+  background-size: calc(var(--px) * 64) auto;
+  background-position-x: calc(var(--walked) * -0.7);
+  opacity: 0.75;
+}
+
+.path {
+  position: absolute;
+  inset: 0;
+  overflow: auto hidden;
+  touch-action: pan-x;
+  scrollbar-width: none;
+}
+
+.path:focus-visible {
+  outline-offset: -6px;
+}
+
+.world {
+  position: relative;
+  height: 100%;
+}
+
+.ground {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+}
+
+.welcome {
+  position: absolute;
+  top: 9vh;
+  left: calc(var(--px) * 8);
+  width: min(86vw, calc(var(--px) * 158));
+}
+
+.welcome h1 {
+  font-size: clamp(2.4rem, min(9.5vh, 15vw), 5.6rem);
+  line-height: 0.9;
+  letter-spacing: -0.01em;
+  text-shadow: 0 var(--px) 0 #0d0b1f;
+}
+
+.welcome p {
+  margin-block: 1.1rem 1.2rem;
+  max-width: 22ch;
+  font-size: 1.35rem;
+}
+
+.enter,
+.controls :is(a, button),
+.button,
+.close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  white-space: nowrap;
+  min-height: 44px;
+  text-decoration: none;
+  padding: 0.35rem 0.9rem;
+  border: 0;
+  color: #1b1020;
+  background: var(--lamp);
+  box-shadow:
+    0 -4px 0 #0d0b1f,
+    0 4px 0 #0d0b1f,
+    -4px 0 0 #0d0b1f,
+    4px 0 0 #0d0b1f,
+    inset 0 -4px 0 #c4550c;
+}
+
+:is(.enter, .controls a, .controls button, .button, .close):hover {
+  background: var(--lamp-light);
+}
+
+.plot {
+  position: absolute;
+  bottom: calc(var(--ground) - var(--px) * 5);
+}
+
+.gate-sign {
+  position: absolute;
+  top: calc(var(--px) * 25);
+  left: 50%;
+  translate: -50% 0;
+  width: max-content;
+  padding: calc(var(--px) * 1.5) calc(var(--px) * 3);
+  text-align: center;
+  line-height: 1.05;
+  color: var(--lamp-light);
+  background: #0d0b1f;
+}
+
+.tree {
+  position: absolute;
+  bottom: calc(var(--ground) - var(--px) * 5);
+}
+
+.grave {
+  padding: 0;
+  border: 0;
+  background: none;
+  transition: filter 0.15s steps(3);
+}
+
+.grave:hover,
+.grave:focus-visible {
+  filter: brightness(1.18) drop-shadow(0 0 calc(var(--px) * 3) rgb(255 129 39 / 0.65));
+}
+
+.carving {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.1em;
+  padding-inline: calc(var(--px) * 5);
+  font-size: calc(var(--px) * 5.6);
+  line-height: 0.95;
+  text-align: center;
+  color: #0d0b1f;
+}
+
+.carving strong {
+  font-weight: 400;
+  font-size: calc(var(--px) * 10.5);
+  line-height: 0.8;
+}
+
+.carving em {
+  margin-top: 0.35em;
+  font-style: normal;
+}
+
+[data-shape="open"] .carving {
+  inset: calc(var(--px) * 4) auto auto calc(var(--px) * 4);
+  width: calc(var(--px) * 48);
+  height: calc(var(--px) * 24);
+  padding: 0;
+  color: #f3e3c4;
+}
+
+[data-shape="open"] .carving strong {
+  font-size: calc(var(--px) * 6.6);
+}
+
+[data-shape="open"] .carving em {
+  display: none;
+}
+
+[data-shape="obelisk"] .carving {
+  padding-top: calc(var(--px) * 12);
+  padding-inline: calc(var(--px) * 7);
+}
+
+[data-shape="turd"] .carving {
+  padding-top: calc(var(--px) * 26);
+}
+
+[data-shape="trophy"] .carving {
+  padding-top: calc(var(--px) * 46);
+  padding-inline: calc(var(--px) * 3);
+}
+
+[data-shape="bell"] .carving {
+  padding-top: calc(var(--px) * 18);
+}
+
+[data-shape="tomb"] .carving {
+  padding-top: calc(var(--px) * 15);
+}
+
+.ghost {
+  position: absolute;
+  width: calc(var(--px) * 26);
+  image-rendering: pixelated;
+  opacity: 0.85;
+  animation: haunt 4s steps(8) infinite alternate;
+}
+
+.ghost:nth-of-type(1) {
+  top: calc(var(--px) * -44);
+  left: calc(var(--px) * 26);
+}
+
+.ghost:nth-of-type(2) {
+  top: calc(var(--px) * -22);
+  left: calc(var(--px) * -20);
+  animation-delay: -1.5s;
+}
+
+.ghost:nth-of-type(3) {
+  top: calc(var(--px) * -18);
+  left: calc(var(--px) * 76);
+  animation-delay: -2.8s;
+}
+
+@keyframes haunt {
+  from {
+    translate: 0 calc(var(--px) * 3);
+  }
+  to {
+    translate: 0 calc(var(--px) * -4);
+  }
+}
+
+.chapel-sign {
+  position: absolute;
+  top: calc(var(--px) * 63);
+  left: calc(var(--px) * 26);
+  width: calc(var(--px) * 90);
+  font-size: calc(var(--px) * 7);
+  line-height: 1;
+  text-align: center;
+  color: var(--lamp-light);
+}
+
+.walker {
+  position: absolute;
+  bottom: calc(var(--ground) - var(--px) * 25);
+  left: calc(6% + var(--progress) * 78%);
+  pointer-events: none;
+}
+
+.scene[data-facing="left"] .walker {
+  scale: -1 1;
+}
+
+.scene[data-step="0"] .walker canvas:last-child,
+.scene[data-step="1"] .walker canvas:nth-child(2) {
+  display: none;
+}
+
+.glow {
+  position: absolute;
+  left: calc(var(--px) * -26);
+  top: calc(var(--px) * -32);
+  width: calc(var(--px) * 100);
+  height: calc(var(--px) * 100);
+  background: radial-gradient(circle, rgb(255 160 70 / 0.38), rgb(255 129 39 / 0.12) 45%, transparent 70%);
+  mix-blend-mode: screen;
+}
+
+.controls {
+  position: absolute;
+  right: 1.2rem;
+  bottom: max(1.2rem, env(safe-area-inset-bottom));
+  display: flex;
+  gap: 1rem;
+}
+
+.controls a {
+  color: var(--lamp-light);
+  background: #2b2138;
+  box-shadow:
+    0 -4px 0 #0d0b1f,
+    0 4px 0 #0d0b1f,
+    -4px 0 0 #0d0b1f,
+    4px 0 0 #0d0b1f;
+}
+
+.controls a:hover {
+  color: #1b1020;
+}
+
+.register {
+  width: min(36rem, calc(100vw - 2.5rem));
+  max-height: calc(100dvh - 3rem);
+  margin: auto;
+  padding: 0;
+  border: 6px solid #0d0b1f;
+  color: var(--page-ink);
+  background: var(--page);
+  overflow: hidden auto;
+  scrollbar-width: thin;
+  scrollbar-color: #55518a var(--page);
+}
+
+.register::backdrop {
+  background: rgb(10 8 24 / 0.72);
+}
+
+.register-page {
+  padding: 1.5rem;
+}
+
+.register h2 {
+  font-weight: 400;
+  font-size: clamp(2.4rem, 11vw, 3.2rem);
+  line-height: 0.95;
+}
+
+.register .close {
+  float: right;
+  margin: 0 0 0.5rem 1rem;
+}
+
+.dates {
+  margin-top: 0.3rem;
+  color: #55518a;
+}
+
+.register dl,
+.register-page > p + ul {
+  margin-top: 1.2rem;
+}
+
+.register dt {
+  color: #55518a;
+}
+
+.register dd {
+  margin-bottom: 0.9rem;
+  font-size: 1.2rem;
+}
+
+.register ul {
+  padding: 0;
+  list-style: none;
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.4rem;
+}
+
+.register a {
+  color: #8f3703;
+  text-underline-offset: 3px;
+}
+
+.register a:hover {
+  color: var(--page-ink);
+}
+
+.survivors li {
+  margin-bottom: 0.8rem;
+}
+
+.survivors a {
+  display: block;
+  font-size: 1.4rem;
+}
+
+.gallery {
+  clear: both;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-top: 1.2rem;
+  padding: 1rem;
+  background: var(--night);
+}
+
+.gallery img {
+  min-width: 0;
+  width: 18%;
+  image-rendering: pixelated;
+}
+
+.plots {
+  height: 100dvh;
+  overflow: hidden auto;
+  color: #e9e8f7;
+  background: linear-gradient(#0f0d22, #1f1c47 60rem);
+}
+
+.plots header,
+.plots section > :is(h2, p) {
+  padding-inline: clamp(1.2rem, 5vw, 4rem);
+}
+
+.plots header {
+  padding-block: 2rem 1rem;
+}
+
+.plots h1 {
+  margin-top: 1.6rem;
+  font-size: clamp(2.4rem, 11vw, 4.5rem);
+  line-height: 0.9;
+}
+
+.plots header p {
+  margin-top: 0.8rem;
+  max-width: 44ch;
+  font-size: 1.2rem;
+}
+
+/* Not a bare ".plots h2": the register opens inside this page and has its own title. */
+.plots > section > h2,
+.signpost h2 {
+  font-weight: 400;
+  font-size: 2.6rem;
+  line-height: 1;
+  color: var(--lamp-light);
+}
+
+.plots section {
+  padding-top: 2rem;
+}
+
+.signpost {
+  position: relative;
+}
+
+.signpost h2 {
+  position: absolute;
+  inset: calc(var(--px) * 27) 0 auto;
+  text-align: center;
+  color: #f3e3c4;
+}
+
+/* Each grid row is exactly one turf tile tall, so the grass repeats under every row of stones. */
+.rows {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(calc(var(--px) * 56), 1fr));
+  grid-auto-rows: calc(var(--px) * 74);
+  padding: 0 clamp(0px, 3vw, 3rem);
+  list-style: none;
+  background-size: calc(var(--px) * 104) calc(var(--px) * 74);
+  image-rendering: pixelated;
+}
+
+.rows li {
+  display: grid;
+  place-items: end center;
+  padding-bottom: calc(var(--px) * 10);
+}
+
+.rows .grave {
+  position: relative;
+}
+
+.rows .carving {
+  gap: 0.15em;
+  padding-inline: calc(var(--px) * 4);
+  font-size: calc(var(--px) * 6.4);
+  line-height: 0.85;
+}
+
+.rows .carving strong {
+  font-size: calc(var(--px) * 9);
+}
+
+.rows [data-shape="trophy"] .carving {
+  padding-top: calc(var(--px) * 30);
+}
+
+.unmarked {
+  height: calc(var(--px) * 34);
+  margin-top: 1rem;
+  background-size: calc(var(--px) * 120) auto;
+  image-rendering: pixelated;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ghost {
+    animation: none;
+  }
+}
+
+@media (max-width: 600px) {
+  .controls {
+    left: 1.2rem;
+    justify-content: space-between;
+    gap: 0.8rem;
+  }
+
+  .controls span {
+    display: none;
+  }
+
+  .controls :is(a, button) {
+    padding-inline: 0.55rem;
+  }
+
+  .moon {
+    top: 24vh;
+    right: calc(-34% + var(--progress) * 12%);
+  }
+
+  .register .close {
+    float: none;
+    display: block;
+    margin: 0 0 1.2rem auto;
+  }
+}
