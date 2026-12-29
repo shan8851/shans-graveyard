@@ -143,7 +143,7 @@ export function Walk() {
             <p className="gate-sign">
               Repos built: countless
               <br />
-              People told: 3.5
+              People told: 4.5
             </p>
           </div>
 
